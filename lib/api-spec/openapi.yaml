@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Customer Support Reply Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: replies
+    description: AI reply generation
 paths:
   /healthz:
     get:
@@ -24,6 +25,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /replies/generate:
+    post:
+      operationId: generateReplies
+      tags: [replies]
+      summary: Generate AI customer support replies
+      description: Generates 3 different AI reply options for a customer message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplyRequest"
+      responses:
+        "200":
+          description: Generated replies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReplyResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,54 @@ components:
           type: string
       required:
         - status
-
+    ReplyRequest:
+      type: object
+      required:
+        - customerMessage
+        - messageType
+        - tone
+        - businessName
+      properties:
+        customerMessage:
+          type: string
+          description: The customer's original message
+        messageType:
+          type: string
+          enum: [Complaint, Inquiry, "Refund Request", "Negative Review"]
+          description: Type of customer message
+        tone:
+          type: string
+          enum: [Friendly, Professional, Apologetic, Firm]
+          description: Desired tone for the reply
+        businessName:
+          type: string
+          description: Name of the business
+    GeneratedReply:
+      type: object
+      required:
+        - id
+        - text
+        - label
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        label:
+          type: string
+    ReplyResponse:
+      type: object
+      required:
+        - replies
+      properties:
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedReply"
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
